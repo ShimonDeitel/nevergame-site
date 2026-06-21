@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeverGame — Who's actually done it?</title>
+<meta name="description" content="A clean group never-have-I-ever party game. Pass one phone around, read a prompt, and see the per-round breakdown of who has and who hasn't.">
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-2:#f5f5f7;
+    --text:#1d1d1f;
+    --text-2:#6e6e73;
+    --line:rgba(0,0,0,.10);
+    --card:#ffffff;
+    --accent:#007AFF;
+    --shadow:0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000;
+      --bg-2:#1c1c1e;
+      --text:#f5f5f7;
+      --text-2:#a1a1a6;
+      --line:rgba(255,255,255,.14);
+      --card:#1c1c1e;
+      --accent:#0A84FF;
+      --shadow:0 1px 3px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px;}
+  section{padding:88px 0;border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:0;}
+
+  /* Hero */
+  .hero{text-align:center;padding:104px 0 88px;}
+  .mark{
+    width:84px;height:84px;margin:0 auto 28px;display:block;
+    border-radius:20px;background:var(--bg-2);
+    border:1px solid var(--line);padding:16px;
+  }
+  .wordmark{
+    font-size:clamp(40px,7vw,68px);
+    font-weight:700;letter-spacing:-.02em;margin:0 0 14px;line-height:1.05;
+  }
+  .subtitle{
+    font-size:clamp(19px,2.6vw,23px);
+    color:var(--text-2);font-weight:500;margin:0 0 22px;
+  }
+  .value{
+    font-size:17px;color:var(--text);max-width:560px;margin:0 auto 34px;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--accent);color:#fff;font-size:17px;font-weight:600;
+    padding:14px 28px;border-radius:14px;transition:opacity .2s ease;
+  }
+  .pill:hover{opacity:.88;text-decoration:none;}
+  .pill svg{display:block;}
+  .note{display:block;margin-top:14px;font-size:13px;color:var(--text-2);}
+
+  /* Section headings */
+  .eyebrow{
+    font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 12px;
+  }
+  h2{font-size:clamp(28px,4vw,36px);font-weight:700;letter-spacing:-.02em;margin:0 0 16px;}
+  .lead{font-size:17px;color:var(--text-2);max-width:620px;margin:0 0 8px;}
+
+  /* Features */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:28px 24px;box-shadow:var(--shadow);
+  }
+  .icon{
+    width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    border-radius:11px;background:var(--bg-2);border:1px solid var(--line);margin-bottom:18px;
+  }
+  .icon svg{display:block;}
+  .card h3{font-size:18px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em;}
+  .card p{font-size:15px;color:var(--text-2);margin:0;}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px;counter-reset:step;}
+  .step{padding:0 4px;}
+  .step .num{
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-weight:600;
+    font-size:15px;color:var(--accent);margin-bottom:16px;
+  }
+  .step h3{font-size:17px;font-weight:600;margin:0 0 6px;}
+  .step p{font-size:15px;color:var(--text-2);margin:0;}
+
+  /* Compare */
+  .compare{
+    margin-top:44px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    background:var(--card);box-shadow:var(--shadow);
+  }
+  .compare-head{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr;
+    padding:20px 24px;border-bottom:1px solid var(--line);background:var(--bg-2);
+  }
+  .compare-head div{font-weight:600;font-size:15px;}
+  .compare-head .tier{text-align:center;}
+  .compare-head .price{display:block;font-size:13px;color:var(--text-2);font-weight:500;margin-top:2px;}
+  .row{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr;
+    padding:16px 24px;border-bottom:1px solid var(--line);align-items:center;
+  }
+  .row:last-child{border-bottom:0;}
+  .row .feat{font-size:15px;}
+  .row .cell{text-align:center;}
+  .check{color:var(--accent);}
+  .dash{color:var(--text-2);}
+  .cell .label{font-size:14px;color:var(--text-2);}
+
+  /* Footer */
+  footer{padding:56px 0;text-align:center;}
+  .foot-links{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;}
+  .foot-links a{font-size:15px;color:var(--text);}
+  .copyright{font-size:13px;color:var(--text-2);margin:0;}
+  .priv-line{font-size:13px;color:var(--text-2);margin:6px 0 0;}
+
+  @media (max-width:720px){
+    section{padding:64px 0;}
+    .hero{padding:72px 0 64px;}
+    .grid,.steps{grid-template-columns:1fr;}
+    .compare-head,.row{grid-template-columns:1.3fr .85fr .85fr;padding-left:18px;padding-right:18px;}
+    .wrap{padding:0 20px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <!-- App icon mark: a phone passing between people, representing pass-and-play -->
+    <svg class="mark" viewBox="0 0 52 52" role="img" aria-label="NeverGame app icon">
+      <rect x="19" y="8" width="14" height="28" rx="3.5" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+      <line x1="23" y1="12.5" x2="29" y2="12.5" stroke="var(--text)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="26" cy="31" r="1.7" fill="var(--accent)"/>
+      <path d="M11 44c0-3.6 2.9-6.2 6.2-6.2s6.2 2.6 6.2 6.2" fill="none" stroke="var(--text-2)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M28.6 44c0-3.6 2.9-6.2 6.2-6.2S41 40.4 41 44" fill="none" stroke="var(--text-2)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="17.2" cy="33.4" r="2.6" fill="none" stroke="var(--text-2)" stroke-width="2.2"/>
+      <circle cx="34.8" cy="33.4" r="2.6" fill="none" stroke="var(--text-2)" stroke-width="2.2"/>
+    </svg>
+    <h1 class="wordmark">NeverGame</h1>
+    <p class="subtitle">Who's actually done it?</p>
+    <p class="value">A clean group never-have-I-ever party game — pass one phone around and watch the breakdown of who has and who hasn't.</p>
+    <a class="pill" href="#" aria-label="Download NeverGame on the App Store">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path fill="#fff" d="M16.5 1.6c.1 1.1-.3 2.2-1 3-.7.9-1.9 1.6-3 1.5-.1-1.1.4-2.2 1.1-3 .7-.8 2-1.4 2.9-1.5zM19.9 17.2c-.5 1.2-.8 1.7-1.5 2.7-.9 1.4-2.3 3.2-3.9 3.2-1.5 0-1.9-1-3.9-1-2 0-2.4 1-3.9 1-1.7 0-3-1.6-3.9-3-2.6-3.9-2.9-8.4-1.3-10.8 1.1-1.7 2.9-2.7 4.6-2.7 1.7 0 2.8 1 4.2 1 1.4 0 2.2-1 4.2-1 1.5 0 3.1.8 4.2 2.3-3.7 2-3.1 7.3.1 8.3z"/>
+      </svg>
+      Download on the App Store
+    </a>
+    <span class="note">Free to play. Optional Pro unlock for $0.99.</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- How it works -->
+  <section id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>One phone. The whole group.</h2>
+      <p class="lead">No accounts, no setup, no fuss. Add your players, pass the phone, and play.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>Add your players</h3>
+          <p>Drop in 2 to 12 names. The phone does the rest — no sign-up needed to start.</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>Read the prompt</h3>
+          <p>The host reads a "Never have I ever" prompt aloud and counts how many have done it.</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>See the reveal</h3>
+          <p>A clean breakdown bar shows the split, the percentage, and a playful verdict.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature blocks -->
+  <section id="features">
+    <div class="wrap">
+      <p class="eyebrow">Built for the room</p>
+      <h2>Simple where it counts.</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="11" width="4" height="9" rx="1" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <rect x="10" y="6" width="4" height="14" rx="1" fill="none" stroke="var(--accent)" stroke-width="2"/>
+              <rect x="17" y="9" width="4" height="11" rx="1" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            </svg>
+          </div>
+          <h3>Per-round breakdown</h3>
+          <p>Every round shows exactly who has and hasn't, with percentages and a verdict for the group.</p>
+        </div>
+        <div class="card">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>125 original prompts</h3>
+          <p>Hand-written, family-party-safe prompts across six themed decks — never recycled clip-art questions.</p>
+        </div>
+        <div class="card">
+          <div class="icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l2.4 5 5.5.5-4.2 3.6 1.3 5.4L12 20.3 6.9 17.5 8.2 12.1 4 8.5 9.5 8z" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Wild score at the end</h3>
+          <p>Finish a game for a group verdict, the wildest and tamest prompt, and bragging rights.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Free vs Pro -->
+  <section id="pricing">
+    <div class="wrap">
+      <p class="eyebrow">Pricing</p>
+      <h2>Free to play. Pro is a treat.</h2>
+      <p class="lead">The full game is free, forever. Pro is a one-time $0.99 unlock that adds bonus conveniences — it never gates the core game.</p>
+      <div class="compare" role="table" aria-label="Free versus Pro comparison">
+        <div class="compare-head" role="row">
+          <div role="columnheader">Feature</div>
+          <div class="tier" role="columnheader">Free<span class="price">Always</span></div>
+          <div class="tier" role="columnheader">Pro<span class="price">$0.99 once</span></div>
+        </div>
+        <div class="row" role="row">
+          <div class="feat" role="cell">Classic deck &amp; live reveals</div>
+          <div class="cell" role="cell"><span class="check" aria-label="Included">Yes</span></div>
+          <div class="cell" role="cell"><span class="check" aria-label="Included">Yes</span></div>
+        </div>
+        <div class="row" role="row">
+          <div class="feat" role="cell">Unlimited pass-and-play games</div>
+          <div class="cell" role="cell"><span class="check" aria-label="Included">Yes</span></div>
+          <div class="cell" role="cell"><span class="check" aria-label="Included">Yes</span></div>
+        </div>
+        <div class="row" role="row">
+          <div class="feat" role="cell">Five extra themed decks</div>
+          <div class="cell" role="cell"><span class="dash" aria-label="Not included">—</span></div>
+          <div class="cell" role="cell"><span class="check" aria-label="Included">Yes</span></div>
+        </div>
+        <div class="row" role="row">
+          <div class="feat" role="cell">Custom prompts</div>
+          <div class="cell" role="cell"><span class="dash" aria-label="Not included">—</span></div>
+          <div class="cell" role="cell"><span class="check" aria-label="Included">Yes</span></div>
+        </div>
+        <div class="row" role="row">
+          <div class="feat" role="cell">Saved game history &amp; share</div>
+          <div class="cell" role="cell"><span class="dash" aria-label="Not included">—</span></div>
+          <div class="cell" role="cell"><span class="check" aria-label="Included">Yes</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav class="foot-links" aria-label="Footer">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="mailto:s0533495227@gmail.com">Support</a>
+    </nav>
+    <p class="priv-line">No accounts required. No tracking. Everything stays on your device.</p>
+    <p class="copyright">© 2026 Shimon Deitel. NeverGame. All rights reserved.</p>
+  </div>
+</footer>
+
+</body>
+</html>
